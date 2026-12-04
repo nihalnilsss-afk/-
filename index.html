@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>অনলাইন জুয়ার আসক্তির ফাঁদ ও ক্ষতির হিসাব - সচেতনতা সিমুলেশন</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-soft: #273549;
+      --text: #f8fafc;
+      --muted: #cbd5e1;
+      --accent: #f59e0b;
+      --danger: #ef4444;
+      --success: #22c55e;
+      --border: rgba(255, 255, 255, 0.12);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Hind Siliguri", "Noto Sans Bengali", Arial, sans-serif;
+      background: linear-gradient(180deg, #0b1120 0%, var(--bg) 100%);
+      color: var(--text);
+      line-height: 1.65;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 920px;
+      margin: 0 auto;
+    }
+
+    .disclaimer {
+      background: rgba(245, 158, 11, 0.14);
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      border-radius: 12px;
+      padding: 14px 18px;
+      margin-bottom: 24px;
+      font-size: 0.95rem;
+    }
+
+    .hero {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 28px;
+      margin-bottom: 24px;
+    }
+
+    .hero h1 {
+      font-size: 1.8rem;
+      margin-bottom: 10px;
+      color: #ffffff;
+    }
+
+    .hero p {
+      color: var(--muted);
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 20px;
+      margin-bottom: 24px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 22px;
+      margin-bottom: 24px;
+    }
+
+    .card h2 {
+      font-size: 1.3rem;
+      margin-bottom: 14px;
+      color: var(--accent);
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .stat-box {
+      background: var(--card-soft);
+      border-radius: 12px;
+      padding: 14px;
+      border: 1px solid var(--border);
+    }
+
+    .stat-label {
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .stat-value {
+      font-size: 1.35rem;
+      font-weight: 700;
+      margin-top: 4px;
+    }
+
+    .danger-text {
+      color: #f87171;
+    }
+
+    .success-text {
+      color: #4ade80;
+    }
+
+    .bet-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    input[type="number"], select {
+      background: #0f172a;
+      color: var(--text);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 1rem;
+      min-width: 140px;
+    }
+
+    button {
+      border: none;
+      border-radius: 10px;
+      padding: 11px 16px;
+      font-size: 0.98rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.12s ease, opacity 0.15s ease;
+    }
+
+    button:hover {
+      transform: translateY(-1px);
+      opacity: 0.95;
+    }
+
+    .btn-bet {
+      background: var(--accent);
+      color: #0f172a;
+    }
+
+    .btn-chase {
+      background: var(--danger);
+      color: #ffffff;
+    }
+
+    .btn-reset {
+      background: #334155;
+      color: #f8fafc;
+    }
+
+    .trap-box {
+      background: rgba(15, 23, 42, 0.75);
+      border-left: 4px solid var(--accent);
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin-top: 12px;
+      min-height: 76px;
+    }
+
+    .trap-title {
+      font-weight: 700;
+      margin-bottom: 4px;
+      color: #fde68a;
+    }
+
+    ul.impact-list {
+      padding-left: 20px;
+      color: var(--muted);
+    }
+
+    ul.impact-list li {
+      margin-bottom: 8px;
+    }
+
+    .calc-result {
+      background: var(--card-soft);
+      border-radius: 12px;
+      padding: 16px;
+      margin-top: 14px;
+      border: 1px solid var(--border);
+    }
+
+    .footer-note {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin-top: 12px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="disclaimer">
+      <strong>সতর্কবার্তা:</strong> এটি কোনো আসল বেটিং বা জুয়ার সাইট নয়। এখানে কোনো আসল টাকা, ডিপোজিট, উইথড্র বা পুরস্কার নেই। অনলাইন জুয়ার মনস্তাত্ত্বিক ফাঁদ ও বাস্তব ক্ষতির হিসাব বোঝানোর জন্য এটি একটি শিক্ষামূলক সিমুলেশন।
+    </div>
+
+    <div class="hero">
+      <h1>কেন মানুষ জুয়ায় নিয়ন্ত্রণ হারায়? ক্ষতির হিসাব নিজেই দেখুন</h1>
+      <p>
+        শুরুতে সবাই ভাবে, “আমি বুঝে-শুনে খেলব, দরকার হলে থেমে যাব।” কিন্তু অনিশ্চিত জয়ের লোভ, একটুর জন্য হাতছাড়া হওয়ার অনুভূতি এবং হারানো টাকা ফেরত পাওয়ার তাড়না কীভাবে ধীরে ধীরে বড় ক্ষতির দিকে ঠেলে দেয়—নিচের সিমুলেশনে তা যাচাই করুন।
+      </p>
+    </div>
+
+    <div class="card">
+      <h2>১. ইন্টারঅ্যাক্টিভ আসক্তি ও নিয়ন্ত্রণ সিমুলেশন (১ পয়েন্ট = ১ টাকা ধরে হিসাব)</h2>
+
+      <div class="stats">
+        <div class="stat-box">
+          <div class="stat-label">বর্তমান ভার্চুয়াল ব্যালেন্স</div>
+          <div class="stat-value" id="balance">১০,০০০ ৳</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">মোট ক্ষতির পরিমাণ</div>
+          <div class="stat-value danger-text" id="netLoss">০ ৳</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">মোট রাউন্ড খেলা হয়েছে</div>
+          <div class="stat-value" id="rounds">০ বার</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">সম্ভাব্য সময় নষ্ট</div>
+          <div class="stat-value" id="timeWasted">০ মিনিট</div>
+        </div>
+      </div>
+
+      <div class="bet-controls">
+        <label for="betAmount">বাজির পয়েন্ট/টাকা:</label>
+        <input type="number" id="betAmount" value="1000" min="100" step="100" />
+        <button class="btn-bet" onclick="playRound(false)">বাজি ধরুন</button>
+        <button class="btn-chase" onclick="playRound(true)">ক্ষতি পুষিয়ে নিতে দ্বিগুণ বাজি</button>
+        <button class="btn-reset" onclick="resetSim()">রিসেট করুন</button>
+      </div>
+
+      <div class="trap-box" id="trapBox">
+        <div class="trap-title">শুরু করুন:</div>
+        <div id="trapMessage">
+          ১০,০০০ ভার্চুয়াল পয়েন্ট নিয়ে শুরু করুন। কয়েকটি রাউন্ড খেললে দেখতে পাবেন কীভাবে জয়-পরাজয়ের মনস্তত্ত্ব সিদ্ধান্তকে প্রভাবিত করে।
+        </div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <h2>২. হারানো টাকা দিয়ে কী কী করা যেত?</h2>
+        <p style="color: var(--muted); margin-bottom: 12px;">
+          আপনার বর্তমান ভার্চুয়াল ক্ষতির হিসাব অনুযায়ী বাস্তব জীবনে বিকল্প সুযোগের চিত্র:
+        </p>
+        <ul class="impact-list" id="opportunityList">
+          <li>এখনো কোনো ক্ষতি হিসাব হয়নি। সিমুলেশনে বাজি ধরে দেখুন ক্ষতি বাড়লে কী কী হাতছাড়া হয়।</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <h2>৩. দৈনিক ক্ষতির দীর্ঘমেয়াদী ক্যালকুলেটর</h2>
+        <p style="color: var(--muted); margin-bottom: 12px;">
+          কেউ যদি প্রতিদিন গড়ে নির্দিষ্ট পরিমাণ টাকা হারায়, তবে ১ বছর ও ৫ বছরে কী দাঁড়ায়?
+        </p>
+        <div class="bet-controls">
+          <label for="dailyLoss">দৈনিক গড় ক্ষতি (টাকা):</label>
+          <input type="number" id="dailyLoss" value="500" min="50" step="50" oninput="calcYearly()" />
+        </div>
+        <div class="calc-result" id="yearlyResult"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>৪. ঘুরে দাঁড়ানোর মূল বার্তা</h2>
+      <ul class="impact-list">
+        <li><strong>গাণিতিক বাস্তবতা:</strong> দীর্ঘমেয়াদে জুয়ার প্ল্যাটফর্ম সবসময় সুবিধাজনক অবস্থানে থাকে; খেলোয়াড়ের ধারাবাহিক লাভের সম্ভাবনা অত্যন্ত কম।</li>
+        <li><strong>পরিবার ও মানসিক প্রভাব:</strong> ক্ষতি লুকাতে গিয়ে ঋণ, মিথ্যা বলা, ঘুমের ব্যাঘাত এবং পরিবারের ভেতরে অবিশ্বাস তৈরি হয়।</li>
+        <li><strong>বিকল্প পথ:</strong> সময় ও অর্থ দক্ষতা অর্জন, পড়াশোনা, বৈধ ব্যবসা বা পরিবারের কল্যাণে বিনিয়োগ করলে স্থায়ী নিরাপত্তা তৈরি হয়।</li>
+      </ul>
+    </div>
+
+    <p class="footer-note">
+      সচেতনতা ও শিক্ষামূলক উদ্দেশ্যে তৈরি প্রোটোটাইপ • যুব সমাজকে সচেতন করার উদ্যোগ
+    </p>
+  </div>
+
+  <script>
+    const START_BALANCE = 10000;
+    let balance = START_BALANCE;
+    let rounds = 0;
+
+    function formatBDT(num) {
+      return Math.round(num).toLocaleString("en-IN") + " ৳";
+    }
+
+    function updateOpportunities(loss) {
+      const list = document.getElementById("opportunityList");
+      if (loss <= 0) {
+        list.innerHTML = "<li>এখনো কোনো নিট ক্ষতি হয়নি। রাউন্ড খেললে বাস্তব বিকল্প হিসাব এখানে দেখাবে।</li>";
+        return;
+      }
+
+      const groceries = Math.max(1, Math.floor(loss / 1500));
+      const course = Math.max(1, Math.floor(loss / 3000));
+      const medical = Math.max(1, Math.floor(loss / 2000));
+
+      list.innerHTML = `
+        <li><strong>পরিবারের বাজার:</strong> প্রায় ${groceries} বার প্রয়োজনীয় বাজার খরচ হতে পারত।</li>
+        <li><strong>দক্ষতা বা কোর্স:</strong> প্রায় ${course}টি স্কিল/পড়াশোনার কোর্স বা বই কেনা যেত।</li>
+        <li><strong>চিকিৎসা ও জরুরি তহবিল:</strong> প্রায় ${medical}টি জরুরি চিকিৎসা বা পারিবারিক সঞ্চয়ে রাখা যেত।</li>
+        <li><strong>মানসিক চাপ:</strong> ক্ষতির সাথে সাথে ঋণ ও দুশ্চিন্তা বাড়ার ঝুঁকিও বাড়ে।</li>
+      `;
+    }
+
+    function playRound(isChasing) {
+      const betInput = document.getElementById("betAmount");
+      let bet = Number(betInput.value) || 500;
+
+      if (isChasing) {
+        bet = bet * 2;
+      }
+
+      if (balance <= 0) {
+        document.getElementById("trapTitle").textContent = "ব্যালেন্স শেষ — বাস্তবতা এখানেই";
+        document.getElementById("trapMessage").textContent =
+          "আপনার ভার্চুয়াল ব্যালেন্স শূন্য হয়ে গেছে। বাস্তব জীবনে এমন হলে মানুষ ধার বা ঋণ করে আবার খেলার চেষ্টা করে, যা পরিবারকে আরও বড় সংকটে ফেলে।";
+        return;
+      }
+
+      if (bet > balance) {
+        bet = balance;
+      }
+
+      rounds += 1;
+      // শুরুর ২ রাউন্ডে ছোট জয়ের সম্ভাবনা কিছুটা বেশি রেখে 'নিয়ন্ত্রণের ভ্রম' দেখানো হয়েছে
+      const winChance = rounds <= 2 ? 0.65 : 0.32;
+      const won = Math.random() < winChance;
+
+      let title = "";
+      let msg = "";
+
+      if (won) {
+        const profit = Math.round(bet * 0.8);
+        balance += profit;
+        if (rounds <= 2) {
+          title = "ফাঁদ ১: শুরুর ছোট জয়ের ভ্রম (Illusion of Control)";
+          msg = `আপনি ${formatBDT(profit)} জিতেছেন! শুরুর এই জয় মনে করিয়ে দেয় যে আপনি খেলাটা ধরে ফেলেছেন—কিন্তু এখান থেকেই বড় বাজি ধরার প্রবণতা শুরু হয়।`;
+        } else {
+          title = "ক্ষণিকের জয় — কিন্তু ঝুঁকি কাটেনি";
+          msg = `আপনি ${formatBDT(profit)} লাভ করেছেন। তবে দীর্ঘমেয়াদে এই জয় ধরে রাখা কঠিন; অনেকেই এই জয়ের পর আরও বড় ঝুঁকি নিয়ে আগের সব হারিয়ে ফেলে।`;
+        }
+      } else {
+        balance -= bet;
+        if (isChasing) {
+          title = "ফাঁদ ২: ক্ষতি পুষিয়ে নেওয়ার তাড়না (Chasing Losses)";
+          msg = `দ্বিগুণ বাজি ধরেও ${formatBDT(bet)} হেরে গেছেন! হারানো টাকা দ্রুত ফেরত পাওয়ার আবেগ মানুষকে যুক্তির বাইরে নিয়ে গিয়ে বড় ক্ষতির মুখে ফেলে।`;
+        } else {
+          title = "ফাঁদ ৩: 'আর একটা রাউন্ড খেললেই পুষিয়ে নেব' চিন্তা";
+          msg = `আপনি ${formatBDT(bet)} হারিয়েছেন। এই অবস্থায় অনেকেই ভাবে “আর একবার জিতলেই সমান হয়ে যাব”—এই ভাবনাই আসক্তি বাড়ায়।`;
+        }
+      }
+
+      const netLoss = Math.max(0, START_BALANCE - balance);
+      const estMinutes = rounds * 3;
+
+      document.getElementById("balance").textContent = formatBDT(balance);
+      document.getElementById("netLoss").textContent = formatBDT(netLoss);
+      document.getElementById("rounds").textContent = rounds + " বার";
+      document.getElementById("timeWasted").textContent = estMinutes + " মিনিট";
+      document.getElementById("trapTitle").textContent = title;
+      document.getElementById("trapMessage").textContent = msg;
+
+      updateOpportunities(netLoss);
+    }
+
+    function resetSim() {
+      balance = START_BALANCE;
+      rounds = 0;
+      document.getElementById("betAmount").value = 1000;
+      document.getElementById("balance").textContent = formatBDT(START_BALANCE);
+      document.getElementById("netLoss").textContent = "০ ৳";
+      document.getElementById("rounds").textContent = "০ বার";
+      document.getElementById("timeWasted").textContent = "০ মিনিট";
+      document.getElementById("trapTitle").textContent = "সিমুলেশন রিসেট করা হয়েছে";
+      document.getElementById("trapMessage").textContent =
+        "আবার ১০,০০০ ভার্চুয়াল পয়েন্ট নিয়ে শুরু করুন এবং দেখুন সিদ্ধান্ত কীভাবে ক্ষতির হিসাব বদলে দেয়।";
+      updateOpportunities(0);
+    }
+
+    function calcYearly() {
+      const daily = Math.max(0, Number(document.getElementById("dailyLoss").value) || 0);
+      const oneYear = daily * 365;
+      const fiveYears = daily * 365 * 5;
+      const hoursPerYear = Math.round((90 * 365) / 60); // প্রতিদিন গড়ে ৯০ মিনিট ধরে
+
+      document.getElementById("yearlyResult").innerHTML = `
+        <p><strong>১ বছরে সম্ভাব্য ক্ষতি:</strong> <span class="danger-text">${formatBDT(oneYear)}</span></p>
+        <p><strong>৫ বছরে সম্ভাব্য ক্ষতি:</strong> <span class="danger-text">${formatBDT(fiveYears)}</span></p>
+        <p style="color: var(--muted); font-size: 0.9rem; margin-top: 6px;">
+          প্রতিদিন গড়ে ১.৫ ঘণ্টা সময় দিলে বছরে প্রায় <strong>${hoursPerYear} ঘণ্টা</strong> সময় নষ্ট হতে পারে।
+        </p>
+      `;
+    }
+
+    calcYearly();
+  </script>
+</body>
+</html>
